@@ -1,1 +1,14 @@
+ssh: robot@192.xxx.xx.xx
+pass:
 
+--- Teleoperation --- 
+
+keyboard teleop:
+    ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true
+
+ -- joystick --
+in rss terminal: 
+    ros2 run teleop teleop_node
+
+in host terminal: 
+    ros2 run joy joy_node
