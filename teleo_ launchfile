@@ -1,0 +1,58 @@
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+# ---- EDIT THIS: the name of the package that contains your teleop node ----
+TELEOP_PACKAGE = 'my_teleop'
+# Executable name from your setup.py console_scripts. Verify with:
+#   ros2 pkg executables my_teleop
+TELEOP_EXECUTABLE = 'teleop_node'
+# ---------------------------------------------------------------------------
+
+
+def generate_launch_description():
+    robot_ns = LaunchConfiguration('robot_ns')
+    use_joy = LaunchConfiguration('use_joy')
+
+    args = [
+        DeclareLaunchArgument(
+            'robot_ns', default_value='j100_0892',
+            description='Robot namespace (check with `ros2 topic list`)'),
+        DeclareLaunchArgument(
+            'use_joy', default_value='false',
+            description='Also start a joy_node. Leave false if the robot '
+                        'already publishes a joy topic.'),
+        DeclareLaunchArgument(
+            'joy_device_id', default_value='0',
+            description='Gamepad device id for joy_node'),
+    ]
+
+    # Optional joystick driver, publishes /<robot_ns>/joy
+    joy = Node(
+        package='joy',
+        executable='joy_node',
+        name='joy_node',
+        namespace=robot_ns,
+        parameters=[{
+            'device_id': LaunchConfiguration('joy_device_id'),
+            'autorepeat_rate': 20.0,
+        }],
+        condition=IfCondition(use_joy),
+    )
+
+    # The node uses ABSOLUTE topic names ('/joy', '/cmd_vel'), which ignore a
+    # node namespace, so they are remapped explicitly to the robot's topics.
+    teleop = Node(
+        package=TELEOP_PACKAGE,
+        executable=TELEOP_EXECUTABLE,
+        name='teleop_node',
+        output='screen',
+        remappings=[
+            ('/joy', ['/', robot_ns, '/joy']),
+            ('/cmd_vel', ['/', robot_ns, '/cmd_vel']),
+        ],
+    )
+
+    return LaunchDescription(args + [joy, teleop])
