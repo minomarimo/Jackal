@@ -1,0 +1,64 @@
+PACKAGES:
+- jkl_description
+- 
+
+
+
+
+
+
+Sensors
+--- LiDAR - Ouster ---
+The Ouster LiDAR is automatically started when launching the system launch file. The ROS2 driver
+expands functionality for interfacing and independent component checking.
+Documentation: https://github.com/ouster-lidar/ouster-ros
+Published Topics:
+Topic:                Type:
+/ouster/scan          sensor_msgs/LaserScan
+/ouster/points        sensor_msgs/PointCloud2
+
+- Debugging Tools
+Check Transforms (TF Tree)
+To debug TF tree:
+    ros2 run rqt_gui rqt_gui tf:=/j100_0941/tf tf_static:=/j100_0941/tf_static
+
+- Visualize URDF
+To view the robotʼs URDF model:
+    ros2 launch jkl_description view_robot.launch.py
+
+- Start-up Job Status
+The Jackal uses Clearpath robot services for automatic launch of ROS2 nodes. To check service status:
+    sudo systemctl status clearpath-robot.service
+Service Status Indicators:
+Red marker - The startup job has failed
+Green marker - Everything is working correctly
+Grey marker - The service has not started yet
+
+--- ROS2 Package Reference ---
+Detailed documentation for each package in the J100 workspace.
+
+--- jkl_description: URDF and Xacro robot description files for the J100 Jackal platform.
+Usage:  ros2 launch jkl_description view_robot.launch.py
+
+--- jkl_gazebo: Gazebo simulation package for the J100.
+Usage:  ros2 launch jkl_gazebo fortress.launch.py
+
+--- jkl_navigation: Nav2-based navigation stack for the J100 platform.
+Launch Files:
+Launch File                 Description
+slam.launch.py              2D SLAM mapping mode
+odom_navi.launch.py         Odometric navigation (no map)
+localization.launch.py      Localization only (AMCL + Map Server)
+map_navi.launch.py          Full autonomous navigation with map
+
+--- jkl_3d_slam: 3D LiDAR SLAM package using graph-based optimization with NDT scan matching and loop closure detection.
+Components:
+scanmatcher_node - NDT-based scan matching for odometry
+graph_based_slam_node - Loop closure and graph optimization
+Usage:  ros2 launch jkl_3d_slam system.launch.py
+
+--- jkl_viz: RViz2 visualization package with pre-configured displays.
+Usage:  ros2 launch jkl_viz view_robot.launch.py
+
+
+Jackal MGB – Simulation, Teleoperation & Debugging Tools
