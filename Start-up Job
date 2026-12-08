@@ -1,0 +1,56 @@
+--- Start-up Job ---------------------
+The Jackal uses Clearpath robot services for automatic launch of ROS2 nodes. If there are any
+concerns regarding the robotʼs startup, SSH into the Jackal allows you to verify the status of
+the startup job:
+    sudo systemctl status clearpath-robot.service
+
+Hereʼs what the different markers signify:
+- Red Marker: Indicates a failed startup job.
+- Green Marker: Indicates normal functioning.
+- Grey Marker: Indicates the service hasnʼt started yet.
+In case of a red or grey marker, you can attempt to restart the service using:
+   sudo systemctl restart clearpath-robot.service
+
+--- Auxiliary Sensors -----------------
+The ROS2 drivers are automatically started when launching the system launch file. 
+These drivers further expand on the functionality for interfacing as well as for 
+independent component checking.
+- Ouster Lidar: For Ouster documentation, see the Ouster ROS2 Docs .
+- ZED2i: For usage instructions, refer to the ZED2 ROS2 Tutorial .
+
+--- Autonomous Navigation -------------
+- SLAM: 
+   ros2 launch jkl_nav2 slam.launch.py
+
+- Odom Navigation:
+   ros2 launch jkl_nav2 odom_navi.launch.py
+- Map-Based Navigation
+Use a pre-built map for navigation:
+   ros2 launch jkl_nav2 map_navi.launch.py
+
+--- Visualization ----------------------
+- Digital Twin (RVIZ2)
+To visualize the Jackal, you can run:
+    ros2 launch jkl_viz view_robot.launch.py
+
+ROS2 Information
+1. ROS Version: Jazzy
+2. Simulation: Ignition Fortress
+3. Robot Namespace: /j100_0892
+4. Middleware: Default RMW (FastRTPS or CycloneDDS, depending on environment)
+
+--- Simulation -------------------------
+- Gazebo Simulation
+To launch the Jackal simulation environment:
+    ros2 launch jkl_gazebo fortress.launch.py
+
+- RViz2 Visualization
+To visualize the robot in RViz2:
+    ros2 launch jkl_viz view_robot.launch.py
+
+- Teleoperation (Keyboard)
+To teleoperate the Jackal using your keyboard:
+    ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args --remap cmd_vel:=/j100_0892/cmd_vel
+
+To enable stamped messages:
+    ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args --remap cmd_vel:=/j100_0892/cmd_vel --ros-args -p stamped:=true
