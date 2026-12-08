@@ -1,0 +1,26 @@
+Sensors
+--- LiDAR - Ouster ---
+The Ouster LiDAR is automatically started when launching the system launch file. The ROS2 driver
+expands functionality for interfacing and independent component checking.
+Documentation: https://github.com/ouster-lidar/ouster-ros
+Published Topics:
+Topic:                Type:
+/ouster/scan          sensor_msgs/LaserScan
+/ouster/points        sensor_msgs/PointCloud2
+
+- Debugging Tools
+Check Transforms (TF Tree)
+To debug TF tree:
+    ros2 run rqt_gui rqt_gui tf:=/j100_0941/tf tf_static:=/j100_0941/tf_static
+
+- Visualize URDF
+To view the robotʼs URDF model:
+    ros2 launch jkl_description view_robot.launch.py
+
+- Start-up Job Status
+The Jackal uses Clearpath robot services for automatic launch of ROS2 nodes. To check service status:
+    sudo systemctl status clearpath-robot.service
+Service Status Indicators:
+Red marker - The startup job has failed
+Green marker - Everything is working correctly
+Grey marker - The service has not started yet
