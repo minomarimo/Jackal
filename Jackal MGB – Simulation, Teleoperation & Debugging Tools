@@ -1,0 +1,28 @@
+Simulation & Teleoperation
+--- Simulation
+To launch the Jackal simulation environment:
+    ros2 launch jkl_gazebo fortress.launch.py
+
+--- RViz2 Visualization
+To visualize the robot in RViz2:
+    ros2 launch jkl_viz view_robot.launch.py
+
+--- Teleoperation (Keyboard)
+To teleoperate the Jackal using your keyboard:
+    ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args --remap cmd_vel:=/j100_0892/cmd_vel
+
+To enable stamped messages:
+    ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args --remap cmd_vel:=/j100_0892/cmd_vel --ros-args -p stamped:=true
+
+Debugging Tools
+--- Check Transforms (TF Tree)
+To debug TF tree:
+    ros2 run rqt_gui rqt_gui tf:=/j100_0892/tf tf_static:=/j100_0892/tf_static
+
+--- Visualize URDF
+To view the robotʼs URDF model:
+    ros2 launch jkl_description view_robot.launch.py
+
+--- Restart Clearpath Drivers
+To restart Clearpath robot services:
+    sudo systemctl restart clearpath-robot.service
