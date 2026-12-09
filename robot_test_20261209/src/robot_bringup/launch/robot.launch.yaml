@@ -1,0 +1,9 @@
+launch:
+- include:
+    file: "$(find-pkg-share robot_bringup)/launch/robot_tf.launch.yaml"
+
+- include:
+    file: "$(find-pkg-share robot_bringup)/launch/lidar.launch.py"
+
+- include:
+    file: "$(find-pkg-share robot_bringup)/launch/usb_camera.launch.py"
