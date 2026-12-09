@@ -1,1 +1,35 @@
 
+ssh: robot@192.xxx.xx.xx
+pass:
+
+cd robot_test
+source install/setup.bash
+
+--- CONN CHECK! ---
+On both devices the commands:
+   echo $ROS_DOMAIN_ID
+   echo $RMW_IMPLEMENTATION
+   echo $ROS_LOCALHOST_ONLY
+Should output the same result.
+
+If they do not:
+   export ROS_LOCALHOST_ONLY=0  # 0 -> ROS 2 can communicate over the network
+   export ROS_DOMAIN_ID=8       # or any other identical number
+   export RMW_IMPLEMENTATION=rmw_fastrtps_cpp  # or =rmw_cyclonedds_cpp
+
+--- Teleoperation --- 
+keyboard teleop:
+    ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true
+
+ -- joystick --
+in rss terminal: 
+    ros2 run teleop teleop_node
+
+in host terminal: 
+    ros2 run joy joy_node --ros-args -p device_id:=0    # sometimes it forgets what device the joystick is
+  ---- Troubleshooting:
+          ls /dev/input/js*                   # checks what joysticks are connected
+          ros2 param get /joy_node device_id  # checks which device joy_node is working with
+          jstest /dev/input/js0               # if there are multiple js, allows you to test which one
+          sudo apt install joystick           # if there is no jstest, install
+
