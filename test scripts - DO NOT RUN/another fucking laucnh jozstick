@@ -1,0 +1,93 @@
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+
+def generate_launch_description():
+    device_id = DeclareLaunchArgument('device_id', default_value='0')
+
+    joy = Node(
+        package='joy',
+        executable='joy_node',
+        name='my_joy_node',
+        output='screen',
+        parameters=[{
+            'device_id': LaunchConfiguration('device_id'),
+            'deadzone': 0.1,
+            'autorepeat_rate': 20.0,
+        }],
+        remappings=[('joy', '/my_joy')],
+    )
+
+    teleop = Node(
+        package='teleop_twist_joy',
+        executable='teleop_node',from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+
+def generate_launch_description():
+    device_id = DeclareLaunchArgument('device_id', default_value='0')
+
+    joy = Node(
+        package='joy',
+        executable='joy_node',
+        name='my_joy_node',
+        output='screen',
+        parameters=[{
+            'device_id': LaunchConfiguration('device_id'),
+            'deadzone': 0.1,
+            'autorepeat_rate': 20.0,
+        }],
+        remappings=[('joy', '/my_joy')],
+    )
+
+    teleop = Node(
+        package='teleop_twist_joy',
+        executable='teleop_node',
+        name='my_teleop_twist_joy',
+        output='screen',
+        parameters=[{
+            'publish_stamped_twist': True,
+            'frame': 'base_link',
+            'require_enable_button': True,
+            'enable_button': 4,          # L1 = slow
+            'enable_turbo_button': 5,    # R1 = fast
+            'axis_linear.x': 1,
+            'axis_angular.yaw': 0,
+            'scale_linear.x': 0.3,
+            'scale_linear_turbo.x': 1.0,
+            'scale_angular.yaw': 0.8,
+            'scale_angular_turbo.yaw': 1.5,
+        }],
+        remappings=[
+            ('joy', '/my_joy'),
+            ('cmd_vel', '/joy_teleop/cmd_vel'),
+        ],
+    )
+
+    return LaunchDescription([device_id, joy, teleop])
+        name='my_teleop_twist_joy',
+        output='screen',
+        parameters=[{
+            'publish_stamped_twist': True,
+            'frame': 'base_link',
+            'require_enable_button': True,
+            'enable_button': 4,          # L1 = slow
+            'enable_turbo_button': 5,    # R1 = fast
+            'axis_linear.x': 1,
+            'axis_angular.yaw': 0,
+            'scale_linear.x': 0.3,
+            'scale_linear_turbo.x': 1.0,
+            'scale_angular.yaw': 0.8,
+            'scale_angular_turbo.yaw': 1.5,
+        }],
+        remappings=[
+            ('joy', '/my_joy'),
+            ('cmd_vel', '/joy_teleop/cmd_vel'),
+        ],
+    )
+
+    return LaunchDescription([device_id, joy, teleop])
