@@ -1,0 +1,44 @@
+robot@jackal-j100-0408:~/robot_test$ source /opt/ros/jazzy/setup.bash
+ros2 param dump /teleop_twist_joy_node
+
+/teleop_twist_joy_node:
+  ros__parameters:
+    axis_angular:                 # AXES: which stick axis drives what
+      pitch: -1                   # -1 = disabled
+      roll: -1                    # -1 = disabled
+      yaw: 0                      # LEFT STICK LEFT/RIGHT -> turn
+    axis_linear:
+      x: 1                        # LEFT STICK UP/DOWN -> forward / reverse
+      y: -1                       # -1 = disabled (a differential drive can't move sideways)
+      z: -1                       # -1 = disabled
+    enable_button: 4              # L1 (hold) -> normal speed
+    enable_turbo_button: 5        # R1 (hold) -> turbo speed
+    frame: teleop_twist_joy       # frame_id put in the message header
+    inverted_reverse: false       # steering is NOT flipped when driving backwards
+    publish_stamped_twist: true   # publishes TwistStamped (what twist_mux expects here)
+    qos_overrides:                # QoS for /parameter_events only
+      /parameter_events:
+        publisher:
+          depth: 1000
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+    require_enable_button: true   # nothing moves unless a button is held
+    scale_angular:
+      pitch: 0.0
+      roll: 0.0
+      yaw: 0.6                     # 0.6 rad/s turning
+    scale_angular_turbo:
+      pitch: 0.0
+      roll: 0.0
+      yaw: 1.4                     # 1.4 rad/s turning
+    scale_linear:
+      x: 0.4                       # 0.4 m/s forward/reverse
+      y: 0.0
+      z: 0.0
+    scale_linear_turbo:
+      x: 2.0                       # 2.0 m/s forward/reverse
+      y: 0.0
+      z: 0.0
+    start_type_description_service: true
+    use_sim_time: false            # use the real clock
