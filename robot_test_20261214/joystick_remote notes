@@ -221,3 +221,36 @@ Restart the robot services if needed (on the robot):
     unit or a different Clearpath software version.
 
 =====================================================================
+
+
+HOST PC                                   JACKAL
+-------                                   ------
+
+[gamepad /dev/input/js0]
+
+/joy_node_remote                          /teleop_twist_joy_node  (built-in, ns "/")
+  pkg: joy / joy_node                       pkg: teleop_twist_joy
+  ns:  /  (none)                            publishes TwistStamped
+  params: device_id, deadzone,                    |
+          autorepeat_rate                         |
+        |                                         |
+        | publishes                    subscribes |  publishes
+        v                                         v
+   /joy_teleop/joy  ------------------>  /joy_teleop/cmd_vel
+   (sensor_msgs/msg/Joy)                 (geometry_msgs/msg/TwistStamped)
+                                                  |
+                                                  | subscribes (BEST_EFFORT)
+                                                  v
+                                            /twist_mux  (ns "/")
+                                              inputs:  /rc_teleop/cmd_vel            p12
+                                                       /joy_teleop/cmd_vel           p10
+                                                       /twist_marker_server/cmd_vel  p8
+                                                       /cmd_vel                      p1
+                                              locks:   platform/emergency_stop       p255
+                                                       platform/safety_stop          p254
+                                                  |
+                                                  v
+                                            /platform/cmd_vel   (inferred mux output)
+                                                  |
+                                                  v
+                                          base controller / motors
