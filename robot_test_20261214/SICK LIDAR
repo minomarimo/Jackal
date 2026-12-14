@@ -1,0 +1,3 @@
+download drivers for sick lidar
+    sudo apt install ros-jazzy-sick-scan-xd
+
