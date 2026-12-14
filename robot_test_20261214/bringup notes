@@ -1,6 +1,8 @@
 --- Teleopreration ---
 File name: joy_remote.launch.py
 Runs on:   the machine the gamepad is plugged into
+confirm that echo $ROS_DOMAIN_ID on both deviced matches.
+if not: export ROS_DOMAIN_ID=8
 
 on the robot: 
     ros2 launch robot_bringup joy_remote.launch.py joy_device_id:=1
