@@ -21,3 +21,7 @@ in robot terminal:
    ros2 launch robot_bringup robot.launch.yaml
 test:
    ros2 run rviz2 rviz2
+
+
+JOYSTICK -> joystick connected to robot
+JOYSTICK_TELEOP -> joystick connected through ssh
