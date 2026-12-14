@@ -1,0 +1,9 @@
+--- Teleopreration ---
+File name: joy_remote.launch.py
+Runs on:   the machine the gamepad is plugged into
+
+on the robot: 
+    ros2 launch robot_bringup joy_remote.launch.py joy_device_id:=1
+
+on the host pc: 
+    ros2 run joy joy_node --ros-args   -r __node:=joy_node_remote   -r joy:=/joy_teleop/joy   -p device_id:=0 -p deadzone:=0.1 -p autorepeat_rate:=20.0
