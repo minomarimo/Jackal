@@ -9,6 +9,15 @@ test:
 LIDAR (RPLIDAR C1)
 
 in robot terminal:
-   ros2 launch robot_bringup 
+   ros2 launch robot_bringup robot_tf.launch.yaml
+in another robot terminal:
+   ros2 launch robot_bringup lidar.launch.py
+test:
+   ros2 run rviz2 rviz2
+
+ALL TOGETHER:
+
+in robot terminal:
+   ros2 launch robot_bringup robot.launch.yaml
 test:
    ros2 run rviz2 rviz2
