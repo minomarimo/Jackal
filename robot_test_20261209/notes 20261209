@@ -1,4 +1,14 @@
-Teleoperation:
+USB CAMERA
 
 in robot terminal:
+   ros2 launch robot_bringup usb_camera.launch.py
+test:
+   ros2 run rqt_image_view rqt_image_view
+
    
+LIDAR (RPLIDAR C1)
+
+in robot terminal:
+   ros2 launch robot_bringup 
+test:
+   ros2 run rviz2 rviz2
