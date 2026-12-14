@@ -1,0 +1,223 @@
+=====================================================================
+JACKAL J100 (j100_0408) - REMOTE JOYSTICK TELEOP GUIDE
+ROS 2 Jazzy
+=====================================================================
+
+1. PURPOSE
+----------
+Drive the Jackal with a gamepad that is plugged into your HOST PC
+(laptop/desktop), not into the robot. Only one node is launched, on the
+host: joy_node. It reads the gamepad and sends the raw joystick data to
+the robot over the network (DDS). The robot's own built-in teleop does
+everything else.
+
+
+2. SYSTEM STRUCTURE
+-------------------
+
+  [HOST PC]                          [JACKAL]
+
+  gamepad
+     |
+  joy_node_remote  --/joy_teleop/joy-->  teleop_twist_joy_node (built-in)
+  (launched by you)    (over DDS)                |
+                                                 v
+                                       /joy_teleop/cmd_vel
+                                       (TwistStamped, priority 10)
+                                                 |
+                                                 v
+                                            twist_mux
+                                                 |
+                                                 v
+                                        /platform/cmd_vel --> motors
+
+
+Key facts learned from the robot (ros2 topic / param output):
+
+  - twist_mux runs in the global namespace "/", so its input topics are
+    global (NOT inside /j100_0408).
+  - twist_mux inputs and priorities (higher number wins):
+        rc                  /rc_teleop/cmd_vel            priority 12
+        joy                 /joy_teleop/cmd_vel           priority 10
+        interactive_marker  /twist_marker_server/cmd_vel  priority  8
+        external            /cmd_vel                      priority  1
+  - Locks: platform/safety_stop (254) and platform/emergency_stop (255)
+    override everything.
+  - Each input times out after 0.5 s without messages, so the robot
+    stops if the joystick stream stops.
+  - The robot already runs its own teleop_twist_joy node, which
+    publishes /joy_teleop/cmd_vel. That is why we do NOT launch a second
+    teleop_twist_joy: two publishers on the same mux input compete and
+    cause jerky or inconsistent speed.
+
+
+3. THE LAUNCH FILE
+------------------
+File name: joy_remote.launch.py
+Runs on:   the HOST PC (the machine the gamepad is plugged into)
+
+----- begin file -----
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+
+def generate_launch_description():
+    args = [
+        DeclareLaunchArgument(
+            'joy_device_id', default_value='0',
+            description='Gamepad index (0 = first controller)'),
+    ]
+
+    # Reads the gamepad and publishes to the robot's built-in teleop input.
+    joy = Node(
+        package='joy',
+        executable='joy_node',
+        name='joy_node_remote',          # distinct from any joy_node on the robot
+        remappings=[('joy', '/joy_teleop/joy')],
+        parameters=[{
+            'device_id': LaunchConfiguration('joy_device_id'),
+            'deadzone': 0.1,
+            'autorepeat_rate': 20.0,
+        }],
+    )
+
+    return LaunchDescription(args + [joy])
+----- end file -----
+
+What each part does:
+
+  package='joy', executable='joy_node'
+      The standard ROS 2 driver that reads a gamepad.
+
+  name='joy_node_remote'
+      Unique node name so it does not clash with a joy_node that may
+      already exist on the robot.
+
+  no namespace
+      The built-in teleop listens on the global /joy_teleop/joy, so the
+      node is kept out of the /j100_0408 namespace.
+
+  remappings=[('joy', '/joy_teleop/joy')]
+      Redirects the node's output topic to the topic the robot's
+      built-in teleop subscribes to. The leading "/" makes it absolute.
+
+  device_id
+      Number N from /dev/input/jsN on the HOST PC. Default 0.
+
+  deadzone: 0.1
+      Ignores stick values below 10 percent (stops stick drift).
+
+  autorepeat_rate: 20.0
+      Keeps publishing at 20 Hz while buttons/sticks are held, so the
+      mux input does not time out (timeout is 0.5 s).
+
+
+4. ONE-TIME SETUP ON THE HOST PC
+--------------------------------
+  sudo apt install ros-jazzy-joy
+  ls /dev/input/js*                  # find the gamepad (js0, js1, ...)
+
+Copy the launch file from the robot if it is only there:
+
+  mkdir -p ~/robot_test
+  scp robot@192.168.131.1:~/robot_test/joy_remote.launch.py ~/robot_test/
+
+(Use your robot's actual IP/hostname. Default password in the MYBOTSHOP
+manual is "mybotshop" unless changed.)
+
+
+5. HOW TO OPERATE
+-----------------
+On the HOST PC, with the gamepad plugged in:
+
+  source /opt/ros/jazzy/setup.bash
+  export ROS_DOMAIN_ID=0             # must match the Jackal
+  ros2 launch ~/robot_test/joy_remote.launch.py joy_device_id:=0
+
+Change joy_device_id if your gamepad is not js0.
+
+On the ROBOT: nothing to launch. The startup service
+(clearpath-robot.service) already runs the drivers, twist_mux and the
+built-in teleop. Do NOT run the old teleop_twist_joy launch files.
+
+Driving (per the MYBOTSHOP manual, Logitech controller; confirm on
+your unit):
+  - Hold L1  = deadman switch, slow speed
+  - Hold R1  = deadman switch, high speed
+  - Left stick = move
+Release the deadman button and the robot stops. Keep a clear area
+around the robot and be ready to stop it.
+
+
+6. VERIFYING THE CONNECTION
+---------------------------
+From the host (before launching), check the robot is visible:
+
+  ros2 topic list | grep joy_teleop
+  -> should show /joy_teleop/joy and /joy_teleop/cmd_vel
+
+After launching, on the robot (SSH) or host:
+
+  ros2 topic echo /joy_teleop/joy
+  -> values change when you move a stick
+
+  ros2 topic echo /joy_teleop/cmd_vel
+  -> messages appear only while the deadman button is held
+
+  ros2 topic info /joy_teleop/cmd_vel -v
+  -> publisher: the robot's teleop_twist_joy_node only
+
+
+7. TROUBLESHOOTING
+------------------
+No data on /joy_teleop/joy:
+  - Wrong joy_device_id. Check ls /dev/input/js* on the HOST.
+  - Host and robot on different ROS_DOMAIN_ID or different
+    RMW_IMPLEMENTATION. Set both to match.
+  - Host and robot not on the same network, or a firewall is blocking
+    DDS discovery. Only keep the connection to the robot active.
+  - Package missing: sudo apt install ros-jazzy-joy
+
+Data on /joy_teleop/joy but no /joy_teleop/cmd_vel:
+  - The deadman button is not held, or the button mapping of the
+    built-in teleop differs from what you expect.
+
+cmd_vel published but robot does not move:
+  - Emergency stop or safety stop lock is active (platform/emergency_stop,
+    platform/safety_stop).
+  - A higher-priority source (rc_teleop, priority 12) is active.
+  - Check the mux: ros2 param dump /twist_mux
+
+Jerky or inconsistent speed:
+  - Two publishers on /joy_teleop/cmd_vel. Make sure no extra
+    teleop_twist_joy is running (for example in an old SSH session).
+  - Two joystick sources publishing to /joy_teleop/joy (for example a
+    gamepad plugged into both the robot and the host). Use only one.
+
+Restart the robot services if needed (on the robot):
+
+  sudo systemctl status clearpath-robot.service
+  sudo systemctl restart clearpath-robot.service
+
+
+8. IMPORTANT NOTES
+------------------
+  - SSH does not forward USB devices. joy_node must run on the machine
+    where the gamepad is physically plugged in.
+  - Only one machine should publish to /joy_teleop/joy at a time.
+  - Speed limits and button mapping are now controlled by the robot's
+    built-in teleop configuration (Clearpath robot.yaml), not by this
+    launch file. The earlier custom values (0.3 / 1.0 m/s linear,
+    0.8 / 1.5 rad/s angular, buttons 4 and 5) only apply if you run
+    your own teleop_twist_joy node, which is intentionally not done.
+    To change speeds for every joystick, edit the robot's config.
+  - If the gamepad is plugged into the Jackal itself, the robot may
+    already read it. Check with ros2 topic echo /joy_teleop/joy before
+    launching anything, and do not start a second joy_node.
+  - The node names, topic names and priorities above come from the
+    robot's output for j100_0408. Re-check them if you use a different
+    unit or a different Clearpath software version.
+
+=====================================================================
